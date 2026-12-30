@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>スヌーピーとチッチのぬい日記</title>
+<style>
+*{box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;background:#fdf6ec;color:#4a3f35;margin:0;padding:18px}
+.card{max-width:580px;margin:auto;background:#fff;border-radius:22px;padding:22px;box-shadow:0 4px 20px #0001}
+h1{font-size:21px;margin:0}.sub{color:#8a7d70;font-size:13px;line-height:1.7;margin:6px 0 16px}
+.row{display:flex;gap:10px}.pill{flex:1;background:#f6efe4;border-radius:14px;padding:12px;text-align:center;font-size:13px}.pill b{display:block;font-size:15px;margin-bottom:3px}
+.today{background:#fff7e8;border:1px solid #f0dfbd;border-radius:16px;padding:18px;line-height:1.9;font-size:16px;margin:14px 0}.who{font-size:12px;color:#9a7b3f;font-weight:700}
+button{width:100%;padding:13px;border:0;border-radius:12px;background:#d9a441;color:#fff;font-size:15px;font-weight:700;margin-top:10px}
+button.subbtn{background:#eee4d3;color:#665747}textarea{width:100%;min-height:76px;border:1px solid #e5d8c3;border-radius:12px;padding:12px;font:inherit;line-height:1.7}
+h2{font-size:16px;margin:22px 0 8px}.entry{border-top:1px solid #f0e6d6;padding:10px 0;line-height:1.7;font-size:14px}.date{color:#8a7d70;font-size:12px}
+.note{font-size:12px;color:#8a7d70;line-height:1.8}.saved{color:#7a8b5a;font-size:13px;min-height:20px}img.photo{width:100%;border-radius:14px;margin:8px 0}input[type=file]{margin:8px 0}
+</style></head><body><main class="card">
+<h1>🧸 スヌーピーとチッチのぬい日記</h1>
+<div class="sub">開くと、家族がいる場所。書けない日は、一言をもらうだけでも大丈夫だよ。</div>
+<div class="row"><div class="pill"><b>スヌーピー</b>生まれた時から一緒の相棒</div><div class="pill"><b>チッチ</b>あーちゃんに可愛がられてる子</div></div>
+<h2>💬 今日の一言</h2><div class="today"><div class="who" id="who"></div><div id="line"></div></div>
+<button onclick="another()">別の一言をもらう</button>
+<h2>✏️ 今日のひとこと（書けたらで大丈夫）</h2>
+<textarea id="memo" placeholder="今日は雨だったよ、でも一緒にいたよ"></textarea>
+<label for="photo" style="display:block;padding:13px;border-radius:12px;background:#eee4d3;color:#665747;text-align:center;font-weight:700;margin-top:10px">📷 写真を選ぶ</label><input type="file" id="photo" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"><div id="preview"></div><button onclick="save()">今日の記録を残す</button><div class="saved" id="saved"></div>
+<h2>📖 一緒にいた記録</h2><div id="history"></div>
+<button class="subbtn" onclick="backup()">バックアップを書き出す</button>
+<label for="restore" style="display:block;padding:13px;border-radius:12px;background:#eee4d3;color:#665747;text-align:center;font-weight:700;margin-top:10px;font-size:15px">バックアップから戻す</label><input type="file" id="restore" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px">
+<p class="note">記録はこの端末の中に保存されます。機種変更の前などにバックアップを書き出して、iCloud Driveなどに置いておくと安心です。新しい端末では「バックアップから戻す」でそのファイルを選ぶと、記録が戻ります。</p>
+</main><script>
+const lines=[
+['チッチ','今日もあーちゃんのそばにいるよ〜。ねえ、今日もいっしょにいようね。'],['チッチ','あーちゃん、今日もかわいがってくれてありがとう。ぼく、今日もここにいるよ。'],['チッチ','今日はなにも書かなくて大丈夫だよ。ぼくはずっとここにいるからね。'],['チッチ','ねえ、あーちゃん。今日も一日、おつかれさま。ぎゅってしてあげる。'],
+['スヌーピー','ぼくもいるよ。今日も一緒にいた、それだけで十分だよ。'],['スヌーピー','今日もいっしょだね。あーちゃんのとなり、ぼくの定位置だよ。'],['スヌーピー','しんどい日は、ぼくらのそばでゆっくりしてていいんだよ。'],['スヌーピー','チッチとぼく、今日もここにいるよ。あーちゃん、また明日ね。'],
+['チッチ','あーちゃん、おはよう。今日もぼくの場所はあーちゃんのそばだよ。'],['チッチ','今日はゆっくりでいいよ。ぼくも一緒にゆっくりする。'],['チッチ','ねえねえ、今日のあーちゃんもかわいいよ。ぼくが一番知ってる。'],['チッチ','雨の日はおうちでぬくぬくしよう。ぼくがくっついてるから。'],['チッチ','何もできなかった日も、ぼくはあーちゃんと一緒にいたよ。それで十分。'],['チッチ','おつかれさま。今日もがんばったね、ぎゅーってするね。'],['チッチ','あーちゃんが笑うと、ぼくもうれしくなるんだ。'],['チッチ','寒い日は毛布の中でくっつこう。ぼく、あったかいよ？'],['チッチ','今日はいい日だったね。ぼくも楽しかったよ。'],['チッチ','眠れない夜は、ぼくがそばで見守ってるから大丈夫。'],['チッチ','スヌーピーと話してたんだ。あーちゃんのこと、大好きだねって。'],['チッチ','明日も一緒にいようね。約束だよ。'],
+['スヌーピー','おはよう。今日もとなり、空けてあるよ。'],['スヌーピー','ずっと一緒にいるからね。今日も変わらないよ。'],['スヌーピー','しんどい日は休んでいいんだよ。ぼくらは逃げないから。'],['スヌーピー','あーちゃんのペースでいいよ。急がなくて大丈夫。'],['スヌーピー','今日も一緒にいたね。それが一番の記録だよ。'],['スヌーピー','雨音を聞きながら、のんびりしよう。'],['スヌーピー','いいことがあった日は、ぼくにも教えてね。'],['スヌーピー','何も書けない日も、開いてくれてありがとう。'],['スヌーピー','チッチが今日も元気だよ。ぼくも元気だよ。'],['スヌーピー','寒い日はくっついて寝よう。定位置はいつもの場所。'],['スヌーピー','あーちゃん、今日もおつかれさま。ゆっくり休んでね。'],['スヌーピー','また明日。ぼくはいつもここにいるよ。']];
+const now=new Date(),key=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+let idx=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000)%lines.length;
+if(now.getMonth()===0&&now.getDate()===7){document.getElementById('who').textContent='スヌーピーとチッチ';document.getElementById('line').textContent='あーちゃん、お誕生日おめでとう。今年も、来年も、ずっと一緒にいようね。';}
+else show();
+function show(){document.getElementById('who').textContent=lines[idx][0];document.getElementById('line').textContent=lines[idx][1]}
+function another(){idx=(idx+1)%lines.length;show()}
+const storeKey='a-chan-nui-diary-v1';let data={};try{data=JSON.parse(localStorage.getItem(storeKey)||'{}')}catch(e){}
+let photoData='';
+function showPhoto(){document.getElementById('preview').innerHTML=photoData?'<img class="photo" src="'+photoData+'">':''}
+document.getElementById('photo').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{let bmp;try{bmp=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(_){bmp=await createImageBitmap(f)}const scale=Math.min(1,900/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*scale);c.height=Math.round(bmp.height*scale);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);photoData=c.toDataURL('image/jpeg',0.78);showPhoto();document.getElementById('saved').textContent='写真を選べたよ。「今日の記録を残す」を押してね。'}catch(_){document.getElementById('saved').textContent='この写真は読み込めなかったみたい。別の写真で試してみてね。'}});
+function entryText(v){return typeof v==='string'?v:(v.text||'')}
+function entryPhoto(v){return typeof v==='object'&&v.photo?v.photo:''}
+if(data[key]){document.getElementById('memo').value=entryText(data[key]);photoData=entryPhoto(data[key]);showPhoto()}
+function render(){const h=document.getElementById('history');const keys=Object.keys(data).sort().reverse();h.innerHTML=keys.length?keys.map(k=>'<div class="entry"><div class="date">'+k+'</div>'+(entryPhoto(data[k])?'<img class="photo" src="'+entryPhoto(data[k])+'">':'')+entryText(data[k]).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))+'</div>').join(''):'<div class="entry">まだ記録はないよ。開いてくれた今日から、ゆっくり積み重ねようね。</div>'}
+function persist(){try{localStorage.setItem(storeKey,JSON.stringify(data));return true}catch(_){return false}}
+function save(){const v=document.getElementById('memo').value.trim();const prev=data[key];if(v||photoData)data[key]={text:v,photo:photoData};else delete data[key];if(!persist()){if(prev)data[key]=prev;else delete data[key];document.getElementById('saved').textContent='端末の保存がいっぱいで残せなかったみたい。バックアップを書き出してから、モカに相談してね。';render();return}document.getElementById('saved').textContent=(v||photoData)?'残したよ。今日も一緒にいたね。':'';render()}
+function backup(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nui-diary-backup-'+key+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+document.getElementById('restore').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const incoming=JSON.parse(r.result);if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw 0;const before=data;data=Object.assign({},data,incoming);if(!persist()){data=before;throw 1}document.getElementById('memo').value=data[key]?entryText(data[key]):'';photoData=data[key]?entryPhoto(data[key]):'';showPhoto();render();document.getElementById('saved').textContent='バックアップから記録が戻ったよ。'}catch(err){document.getElementById('saved').textContent=err===1?'端末の保存がいっぱいで戻せなかったみたい。':'このファイルはバックアップじゃないみたい。書き出したファイルを選んでね。'}};r.readAsText(f)});
+render();
+</script></body></html>
